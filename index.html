@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>女王密令 · 觉醒之战</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a0e1f">
+</head>
+<body>
+<div id="particles"></div>
+<div id="confetti-container"></div>
+<div class="app-container">
+
+    <!-- 顶部状态栏 -->
+    <div class="top-bar glass-card">
+        <div class="title-badge" id="titleBadge">🌱 沉睡的种子</div>
+        <div class="top-icons">
+            <div class="icon-item"><span>💀</span><span id="curseCount">0</span></div>
+            <div class="icon-item"><span>⚡</span><span id="energyVal">5</span></div>
+            <div class="icon-item"><span>🪙</span><span id="goldCoin">0</span></div>
+            <div class="icon-item"><span>⚔️</span><span id="killCount">0</span></div>
+        </div>
+    </div>
+
+    <!-- 主场景 -->
+    <div class="main-scene glass-card" id="mainScene">
+        <!-- 徽章墙（左上角） -->
+        <div class="badge-wall" id="badgeWall"></div>
+
+        <!-- 女王区域 -->
+        <div class="queen-section">
+            <div class="queen-container" id="queenContainer">
+                <div class="queen-body" id="queenBody">
+                    <img id="queenImage" src="images/queen/queen_72kg.png" alt="女王">
+                </div>
+                <div class="queen-head" id="queenHead">
+                    <div class="emotion-badge" id="emotionBadge">😐</div>
+                </div>
+                <div class="queen-arm-left" id="queenArmLeft"></div>
+                <div class="queen-arm-right" id="queenArmRight"></div>
+                <div class="queen-halo" id="queenHalo"></div>
+            </div>
+            <!-- 怪物出现区 -->
+            <div class="monster-area" id="monsterArea" style="display:none;">
+                <div class="monster-sprite" id="monsterSprite">👾</div>
+                <div class="monster-label">点击攻击!</div>
+            </div>
+        </div>
+
+        <!-- 收藏品区（女王右侧） -->
+        <div class="collection-area">
+            <div class="skull-pile" id="skullPile" title="击杀懒散魔">
+                <span class="skull-count" id="skullCount">0</span>
+            </div>
+            <div class="wardrobe-icon" id="wardrobeIcon" title="皮肤收藏">
+                <span class="wardrobe-count" id="wardrobeCount">1</span>
+            </div>
+        </div>
+
+        <!-- 🌟 今日选择得分（过程反馈） -->
+        <div class="score-card glass-card" id="scoreCard">
+            <div class="score-header">
+                <span class="score-grade" id="scoreGrade">C</span>
+                <span class="score-label">今日选择得分</span>
+                <span class="score-number"><span id="scoreValue">0</span>/<span id="scoreMax">10</span></span>
+            </div>
+            <div class="score-bar-bg"><div class="score-bar-fill" id="scoreProgressFill"></div></div>
+            <div class="score-details" id="scoreDetails"></div>
+        </div>
+
+        <!-- 体重进度卡片 -->
+        <div class="weight-card glass-card">
+            <div class="weight-header">
+                <span class="weight-label">🎯 目标 60kg</span>
+                <span class="weight-value" id="currentWeight">72.0</span>
+            </div>
+            <div class="progress-bar large"><div id="weightProgressFill"></div></div>
+            <div class="weight-sub">还有 <span id="weightRemain">12</span> kg</div>
+        </div>
+
+        <!-- 快捷任务双卡片 -->
+        <div class="task-cards">
+            <div class="task-card water-card" id="waterPlusBtn">
+                <div class="task-icon">💧</div>
+                <div class="task-info">
+                    <div class="task-title">喝水</div>
+                    <div class="task-progress small"><div id="waterProgressFill"></div></div>
+                </div>
+                <div class="task-count"><span id="waterToday">0</span>/<span id="waterTarget">8</span></div>
+            </div>
+            <div class="task-card exercise-card" id="exerciseBtn">
+                <div class="task-icon">🏃</div>
+                <div class="task-info">
+                    <div class="task-title">运动</div>
+                    <div class="task-status" id="exerciseStatus">未完成</div>
+                </div>
+                <div class="task-check" id="exerciseCheck">○</div>
+            </div>
+        </div>
+
+        <!-- 🌱 微习惯进度 -->
+        <div class="micro-card glass-card" id="microCard">
+            <div class="micro-header">
+                <span class="micro-emoji" id="microEmoji">🌱</span>
+                <span class="micro-title">微习惯 Lv.<span id="microLevel">1</span></span>
+                <span class="micro-status" id="microStatus">进行中</span>
+            </div>
+            <div class="micro-target" id="microTarget">喝水 2 杯</div>
+            <div class="micro-bar-bg"><div class="micro-bar-fill" id="microProgressFill"></div></div>
+            <div class="micro-streak">连续完成 <span id="microStreak">0</span>/3 天（再完成 <span id="microNext">3</span> 天升级）</div>
+        </div>
+
+        <!-- 📜 今日合约预览 -->
+        <div class="contract-preview glass-card" id="contractPreview" style="display:none;">
+            <div class="contract-preview-header">📜 今日合约</div>
+            <div id="contractPreviewList"></div>
+        </div>
+
+        <!-- 每日挑战 -->
+        <div class="daily-challenge glass-card" id="dailyChallenge" style="display:none;">
+            <div class="challenge-header">🎯 每日挑战</div>
+            <div class="challenge-text" id="challengeText"></div>
+            <div class="challenge-reward" id="challengeReward"></div>
+            <div class="challenge-progress small" id="challengeProgressBar"><div id="challengeProgressFill"></div></div>
+        </div>
+
+        <!-- 知识卡片 -->
+        <div class="knowledge-card glass-card" id="knowledgeCard">
+            <div class="knowledge-text" id="knowledgeText"></div>
+            <div class="knowledge-nav">
+                <button id="prevKnowledge">◀</button>
+                <span id="knowledgeIndex">1/10</span>
+                <button id="nextKnowledge">▶</button>
+            </div>
+        </div>
+
+        <!-- 台词气泡 -->
+        <div class="speech-bubble" id="speechBubble">
+            <p id="storyText">点击任务开始冒险...</p>
+        </div>
+
+        <!-- 抵抗诅咒按钮（iOS 摇一摇降级） -->
+        <button id="resistCurseBtn" class="resist-btn" style="display:none;">💪 抵抗诅咒</button>
+    </div>
+
+    <!-- 运动计时器 -->
+    <div id="exerciseTimer" class="glass-card" style="display:none;">
+        <span>⏱️ <span id="timerCountdown">15:00</span></span>
+        <button id="finishEarlyBtn" class="small-btn">提前完成</button>
+    </div>
+
+    <!-- 事件提示 -->
+    <div id="eventToast" class="event-toast"></div>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav glass-nav">
+        <div class="nav-item active" data-tab="today"><span class="nav-icon">📋</span><span class="nav-label">今日</span></div>
+        <div class="nav-item" data-tab="shop"><span class="nav-icon">🪙</span><span class="nav-label">商店</span></div>
+        <div class="nav-item" data-tab="achievement"><span class="nav-icon">🏆</span><span class="nav-label">成就</span></div>
+        <div class="nav-item" data-tab="journal"><span class="nav-icon">📖</span><span class="nav-label">日记</span></div>
+        <div class="nav-item" data-tab="profile"><span class="nav-icon">👤</span><span class="nav-label">我的</span></div>
+    </nav>
+
+    <!-- 面板容器 -->
+    <div class="panels-container">
+        <!-- 今日面板 -->
+        <div id="todayPanel" class="panel active">
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>饮食记录</h3>
+                <div class="meal-buttons">
+                    <button class="meal-btn-cal" data-cal="200">🥗 轻食(~200)</button>
+                    <button class="meal-btn-cal" data-cal="400">🍚 正餐(~400)</button>
+                    <button class="meal-btn-cal" data-cal="600">🍔 丰盛(~600)</button>
+                    <button class="meal-btn-cal" data-cal="800">🍕 大餐(~800)</button>
+                </div>
+                <div class="calorie-summary">今日摄入：<span id="calToday">0</span> / <span id="calBudget">1700</span> kcal</div>
+            </div>
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>体重记录</h3>
+                <div class="weight-input-row">
+                    <input type="number" id="weightInput" placeholder="输入今日体重" step="0.1">
+                    <button id="weightSaveBtn" class="small-btn primary">记录</button>
+                </div>
+            </div>
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>连击技能树</h3>
+                <div class="skills">
+                    <div class="skill">💧 水之祝福 <span id="skill7">❌</span></div>
+                    <div class="skill">🌬️ 风之敏捷 <span id="skill14">❌</span></div>
+                    <div class="skill">🌱 大地坚韧 <span id="skill21">❌</span></div>
+                    <div class="skill">🔥 火焰意志 <span id="skill30">❌</span></div>
+                </div>
+            </div>
+            <!-- 📜 承诺合约 -->
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>📜 承诺合约</h3>
+                <div id="contractSection">
+                    <div class="contract-types" id="contractTypes"></div>
+                    <div class="contract-create-row">
+                        <input type="number" id="contractStake" value="20" min="5" max="100" style="width:70px;background:rgba(255,255,255,0.1);border:1px solid var(--border);color:white;padding:4px 8px;border-radius:12px;text-align:center;">
+                        <button id="createContractBtn" class="small-btn primary">立约</button>
+                    </div>
+                    <div id="activeContracts" style="margin-top:8px;"></div>
+                </div>
+            </div>
+            <!-- 🔬 科学实验 -->
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>🔬 本周实验</h3>
+                <div id="experimentSection">
+                    <div id="experimentActive"></div>
+                    <div id="experimentSelect"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 商店面板 -->
+        <div id="shopPanel" class="panel">
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>魔法商店</h3>
+                <button class="shop-item" data-item="shield">🛡️ 护身符 - 50💰</button>
+                <button class="shop-item" data-item="recall">⏳ 时光沙漏 - 80💰</button>
+                <button class="shop-item" data-item="vacation">🏖️ 假期券 - 50💰</button>
+                <button class="shop-item" data-item="exchangeGoldToPower">💪 100💰 → 20魄力</button>
+                <button class="shop-item" data-item="exchangePowerToGold">💎 30魄力 → 10💰</button>
+                <div id="outfitList"></div>
+                <button id="wheelBtn" class="small-btn primary">🎡 幸运轮盘 (每日免费)</button>
+            </div>
+        </div>
+
+        <!-- 成就面板 -->
+        <div id="achievementPanel" class="panel">
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>成就徽章</h3>
+                <div id="achievementList"></div>
+            </div>
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>懒散魔图鉴</h3>
+                <div id="monsterDex"></div>
+            </div>
+        </div>
+
+        <!-- 日记面板 -->
+        <div id="journalPanel" class="panel">
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>女王日记</h3>
+                <div id="journalEntries"></div>
+            </div>
+        </div>
+
+        <!-- 我的面板 -->
+        <div id="profilePanel" class="panel">
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>女王档案</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">💪 魄力 <span id="powerVal">0</span></div>
+                    <div class="stat-item">✨ 魅力 <span id="charmVal">0</span></div>
+                    <div class="stat-item">🌿 健康 <span id="healthVal">0</span></div>
+                    <div class="stat-item">🔥 连击 <span id="streakDays">0</span>天</div>
+                    <div class="stat-item">🛡️ 护符 <span id="shieldCount">0</span></div>
+                    <div class="stat-item">⚔️ 击杀 <span id="killCountProfile">0</span></div>
+                </div>
+                <button id="exportDataBtn" class="small-btn">导出数据</button>
+                <button id="importDataBtn" class="small-btn">导入数据</button>
+                <input type="file" id="importFile" style="display:none;" accept=".json">
+                <button id="vacationModeBtn" class="small-btn">🏖️ 休假 (<span id="vacationLeft">5</span>)</button>
+                <button id="weeklyReportBtn" class="small-btn primary">📊 本周战报</button>
+            </div>
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>体重趋势</h3>
+                <canvas id="weightCanvas" width="300" height="150"></canvas>
+            </div>
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>提醒设置</h3>
+                <div class="setting-item"><label>喝水提醒</label><input type="checkbox" id="remindWater" checked> 间隔<select id="waterInterval"><option value="30">30分钟</option><option value="60" selected>60分钟</option></select></div>
+                <div class="setting-item"><label>久坐提醒</label><input type="checkbox" id="remindSit" checked> 间隔<select id="sitInterval"><option value="30">30分钟</option><option value="45" selected>45分钟</option></select></div>
+                <button id="resetSettingsBtn" class="small-btn">重置推荐</button>
+            </div>
+            <!-- 🔗 习惯锚点 -->
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>🔗 习惯锚点</h3>
+                <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:8px;">把新习惯绑定到已有的生活习惯上，到点自动提醒</div>
+                <div id="anchorList"></div>
+                <button id="addAnchorBtn" class="small-btn">+ 添加锚点</button>
+            </div>
+            <!-- 🤝 异步结对 -->
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>🤝 异步结对</h3>
+                <div id="allySection">
+                    <div id="allyStatus" style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;"></div>
+                    <button id="shareAllyCodeBtn" class="small-btn">📤 分享今日数据给盟友</button>
+                    <div style="margin-top:8px;display:flex;gap:8px;">
+                        <input type="text" id="allyCodeInput" placeholder="输入盟友的结盟码" style="flex:1;background:rgba(255,255,255,0.1);border:1px solid var(--border);color:white;padding:6px 10px;border-radius:16px;font-size:0.7rem;">
+                        <button id="importAllyBtn" class="small-btn primary">绑定</button>
+                    </div>
+                    <div id="allyDataDisplay" style="margin-top:8px;"></div>
+                </div>
+            </div>
+            <!-- 🏆 身份里程碑 -->
+            <div class="card glass-card">
+                <h3 class="card-title"><span class="title-line"></span>🏆 身份里程碑</h3>
+                <div id="identityMilestonesDisplay" style="font-size:0.75rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 医疗免责 -->
+    <div class="medical-tip">⚕️ 本应用仅为游戏化辅助工具，不构成医疗建议</div>
+
+    <!-- 运动选择弹窗 -->
+    <div id="exerciseModal" class="modal" style="display:none;">
+        <div class="modal-content glass-card">
+            <h3>选择运动类型</h3>
+            <div class="exercise-types">
+                <button class="type-btn" data-type="walk">🚶 快走</button>
+                <button class="type-btn" data-type="run">🏃 跑步</button>
+                <button class="type-btn" data-type="yoga">🧘 瑜伽</button>
+                <button class="type-btn" data-type="strength">💪 力量</button>
+            </div>
+            <p id="timerDisplay">准备开始</p>
+            <button id="startExerciseBtn" class="small-btn primary">开始运动 (15分钟)</button>
+            <button id="cancelExerciseBtn" class="small-btn">取消</button>
+        </div>
+    </div>
+
+    <!-- 战斗弹窗 -->
+    <div id="battleModal" class="modal" style="display:none;">
+        <div class="modal-content glass-card battle-card">
+            <h3>⚔️ <span id="battleTitle">懒散魔来袭！</span></h3>
+            <div class="battle-scene">
+                <div class="battle-queen">👸</div>
+                <div class="battle-monster" id="battleMonster">👾</div>
+            </div>
+            <div class="battle-hp-bar"><div id="battleMonsterHPBar"></div></div>
+            <p>怪物生命：<span id="battleMonsterHP">100</span>%</p>
+            <p>剩余时间：<span id="battleTimer">10</span>秒</p>
+            <p id="battleHint">攻击力由今日喝水和运动决定！</p>
+            <button id="attackBtn" class="small-btn primary large-btn">⚔️ 攻击！</button>
+        </div>
+    </div>
+</div>
+
+<!-- JS 模块（顺序不能乱） -->
+<script src="state.js"></script>
+<script src="upgrades.js"></script>
+<script src="ui.js"></script>
+<script src="battle.js"></script>
+<script src="events.js"></script>
+<script src="systems.js"></script>
+<script src="main.js"></script>
+<script>
+    if('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(e => console.log('SW注册失败', e));
+    }
+</script>
+</body>
+</html>
